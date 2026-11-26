@@ -25,16 +25,6 @@ python3 -m http.server 8000   # apoi http://localhost:8000
 - jurnal de tranzacții, export CSV, raport de performanță (randament, drawdown, Sharpe, profit factor, comparație cu piața), descărcabil ca fișier HTML cu graficul contului și jurnalul complet
 - salvare automată în browser și salvare / încărcare din fișier JSON (include datele proiectului și lista deciziilor)
 
-## Verificarea fișierelor (pentru profesor)
-
-Butonul **🔍 Verifică** re-simulează un fișier de salvare de la zero, din seed și din lista deciziilor elevului, apoi compară rezultatul cu ce scrie în fișier. Orice modificare manuală a cash-ului, a deținerilor, a jurnalului sau a P/L-ului apare ca diferență.
-
-Opțional, se poate adăuga și o salvare intermediară predată anterior. Deciziile din ea trebuie să apară neschimbate la începutul fișierului final; altfel istoricul a fost refăcut.
-
-Limită: aceeași piață se obține din același seed, deci un elev poate rula simularea înainte, să vadă ce urmează, și apoi să o reia. Verificarea nu poate detecta asta. Salvările intermediare predate la termen și întrebările la prezentare rămân necesare.
-
-Salvările din versiunea anterioară (format v3) se încarcă în continuare, dar nu pot fi verificate pentru că nu conțin lista deciziilor.
-
 ## Structura
 
 ```
@@ -55,4 +45,4 @@ js/verify.js        verificarea fișierelor prin re-simulare
 js/main.js          legarea butoanelor și pornirea aplicației
 ```
 
-Fișierele JS sunt scripturi clasice (nu module ES), încărcate în ordinea din `index.html`, ca pagina să funcționeze și deschisă direct din fișier (`file://`), unde browserele blochează modulele.
+
