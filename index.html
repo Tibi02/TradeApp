@@ -89,7 +89,7 @@
     <div class="panel" id="tradePanel">
       <div class="modetabs">
         <button id="mSpot" class="active" title="Cumperi moneda efectiv. Câștigi doar dacă prețul crește.">Spot</button>
-        <button id="mFut" title="Contracte cu levier: câștigi și când prețul crește (long), și când scade (short).">Futures · Long / Short</button>
+        <button id="mFut" title="Contracte cu leverage: câștigi și când prețul crește (long), și când scade (short).">Futures · Long / Short</button>
       </div>
       <div class="row"><label>Monedă</label><select id="tCoin"></select></div>
       <div class="quote">
@@ -107,7 +107,7 @@
       <div class="row"><label id="amtLbl">Sumă (USD)</label><input id="tAmt" type="number" min="0" step="any" placeholder="0.00"></div>
       <div class="pct" id="pctBuy"></div>
       <div class="futonly">
-        <div class="row"><label>Levier</label>
+        <div class="row"><label>Leverage</label>
           <select id="tLev">
             <option value="1">1x</option><option value="2">2x</option><option value="3">3x</option>
             <option value="5">5x</option><option value="10">10x</option><option value="20">20x</option><option value="50">50x</option>
@@ -117,7 +117,7 @@
         <div class="row"><label>Take-profit</label><input id="tTP" type="number" min="0" step="any" placeholder="preț (opțional)"></div>
         <div class="row"><label title="Stop care urmărește prețul: rămâne la X% sub cel mai bun preț atins (long) sau peste (short)">Trailing stop</label><input id="tTrail" type="number" min="0" max="50" step="any" placeholder="% (opțional), ex. 5"></div>
       </div>
-      <div class="row"><label for="tReason">Motiv *</label><input id="tReason" maxlength="300" placeholder="obligatoriu: de ce iei decizia (înainte!)"></div>
+      <div class="row"><label for="tReason">Motiv</label><input id="tReason" maxlength="300" placeholder="justificarea deciziei (opțional)"></div>
       <div class="row"><label>Comision</label>
         <select id="tFee"><option value="0.001">Spot 0,1% · Futures 0,05%</option><option value="0">0%</option></select>
       </div>
@@ -155,7 +155,7 @@
       <tbody></tbody>
     </table>
   </div>
-  <div class="note" id="pempty">Nicio poziție deschisă. Long = pariezi că prețul crește; short = pariezi că scade. Levierul mărește și câștigul, și pierderea — iar dacă pierderea ajunge la marjă, poziția e lichidată.</div>
+  <div class="note" id="pempty">Nicio poziție deschisă. Long = pariezi că prețul crește; short = pariezi că scade. Leverage-ul mărește și câștigul, și pierderea — iar dacă pierderea ajunge la marjă, poziția e lichidată.</div>
 
   <div style="display:flex; align-items:center; gap:12px; margin:16px 0 8px;">
     <h2 class="ph">Ordine limită în așteptare</h2>
@@ -181,7 +181,7 @@
       <tbody></tbody>
     </table>
   </div>
-  <div class="note" id="jempty">Nicio tranzacție încă. Fiecare decizie (cumpărare, vânzare, închidere, anulare) cere un motiv scris înainte — nu ai voie să alegi strategia după ce ai văzut rezultatul.</div>
+  <div class="note" id="jempty">Nicio tranzacție încă. Notează motivul înainte de fiecare decizie — nu ai voie să alegi strategia după ce ai văzut rezultatul.</div>
 </div>
 
 <div class="overlay" id="overlay">

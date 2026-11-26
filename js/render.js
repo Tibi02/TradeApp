@@ -46,7 +46,7 @@ function updatePreview(){
   const limit = $('tType').value==='limit'? parseFloat($('tLimit').value) : NaN;
   const fr = fundingRate(ci, state.t);
   const fundTxt = `Funding acum: ${(fr*100).toFixed(4)}% / 8h (${fr>=0? 'long-urile plătesc short-urilor' : 'short-urile plătesc long-urilor'})`;
-  if (!(m>0)){ $('fPrev').innerHTML = 'Marja = banii tăi blocați în poziție. Valoarea poziției = marjă × levier.<br>'+fundTxt; return; }
+  if (!(m>0)){ $('fPrev').innerHTML = 'Marja = banii tăi blocați în poziție. Valoarea poziției = marjă × leverage.<br>'+fundTxt; return; }
   const nn = m*lev, fee = nn*futFee();
   const eL = limit>0? limit : q.ask, eS = limit>0? limit : q.bid;
   const liqL = eL*(1-1/lev)/(1-MMR), liqS = eS*(1+1/lev)/(1+MMR);

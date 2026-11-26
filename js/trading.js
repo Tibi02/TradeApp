@@ -41,13 +41,13 @@ function riskError(side, entry, margin, lev, sl, tp, trail, ci){
   if (side==='long'){
     if (sl && sl>=entry) return 'La un LONG, stop-loss-ul trebuie să fie SUB prețul de intrare ('+f(entry)+').';
     if (tp && tp<=entry) return 'La un LONG, take-profit-ul trebuie să fie PESTE prețul de intrare ('+f(entry)+').';
-    if (sl && sl<=liq) return 'Stop-loss-ul e sub prețul de lichidare ('+f(liq)+') — ai fi lichidat înainte. Redu levierul sau ridică stop-loss-ul.';
-    if (trail && entry*(1-trail)<=liq) return 'Trailing stop-ul de '+(trail*100)+'% e mai larg decât distanța până la lichidare ('+((1-liq/entry)*100).toFixed(1)+'%). Redu levierul sau trailing-ul.';
+    if (sl && sl<=liq) return 'Stop-loss-ul e sub prețul de lichidare ('+f(liq)+') — ai fi lichidat înainte. Redu leverage-ul sau ridică stop-loss-ul.';
+    if (trail && entry*(1-trail)<=liq) return 'Trailing stop-ul de '+(trail*100)+'% e mai larg decât distanța până la lichidare ('+((1-liq/entry)*100).toFixed(1)+'%). Redu leverage-ul sau trailing-ul.';
   } else {
     if (sl && sl<=entry) return 'La un SHORT, stop-loss-ul trebuie să fie PESTE prețul de intrare ('+f(entry)+').';
     if (tp && tp>=entry) return 'La un SHORT, take-profit-ul trebuie să fie SUB prețul de intrare ('+f(entry)+').';
-    if (sl && sl>=liq) return 'Stop-loss-ul e peste prețul de lichidare ('+f(liq)+') — ai fi lichidat înainte. Redu levierul sau coboară stop-loss-ul.';
-    if (trail && entry*(1+trail)>=liq) return 'Trailing stop-ul de '+(trail*100)+'% e mai larg decât distanța până la lichidare ('+((liq/entry-1)*100).toFixed(1)+'%). Redu levierul sau trailing-ul.';
+    if (sl && sl>=liq) return 'Stop-loss-ul e peste prețul de lichidare ('+f(liq)+') — ai fi lichidat înainte. Redu leverage-ul sau coboară stop-loss-ul.';
+    if (trail && entry*(1+trail)>=liq) return 'Trailing stop-ul de '+(trail*100)+'% e mai larg decât distanța până la lichidare ('+((liq/entry-1)*100).toFixed(1)+'%). Redu leverage-ul sau trailing-ul.';
   }
   return null;
 }
@@ -55,29 +55,22 @@ function riskError(side, entry, margin, lev, sl, tp, trail, ci){
    state.actions, astfel încât rezultatul să poată fi re-simulat și verificat (vezi verify.js).
    Funcțiile do* nu citesc nimic din pagină: primesc acțiunea și întorc un mesaj de eroare sau null. */
 const LEVS = [1,2,3,5,10,20,50];
-const REASON_MIN = 5;
-function reasonError(r){
-  return typeof r==='string' && r.trim().length>=REASON_MIN? null
-    : 'Scrie motivul deciziei (minim '+REASON_MIN+' caractere) — înainte de a o lua.';
-}
-function readReason(){
-  const r = $('tReason').value.trim(), err = reasonError(r);
-  if (err){ msg(err, true); $('tReason').focus(); return null; }
-  return r;
-}
+// motivul e opțional; dacă lipsește, în jurnal apare „—"
+function reasonError(r){ return typeof r==='string'? null : 'Motiv invalid.'; }
+function readReason(){ return $('tReason').value.trim() || '—'; }
 function record(a){ state.actions.push({...a, t:state.t}); }
 
 function submit(kind){
   const num = id => { const v = $(id).value.trim(); return v===''? null : parseFloat(v); };
   const isFut = kind==='long' || kind==='short';
   const a = {type:'order', kind, ci:+$('tCoin').value, isLimit:$('tType').value==='limit',
-             limit:num('tLimit'), amt:num('tAmt'), reason:$('tReason').value.trim()};
+             limit:num('tLimit'), amt:num('tAmt'), reason:readReason()};
   if (isFut){
     a.lev = +$('tLev').value; a.sl = num('tSL') || null; a.tp = num('tTP') || null;
     const tr = num('tTrail'); a.trail = tr==null? null : tr/100;
   }
   const err = doOrder(a);
-  if (err){ msg(err, true); if (err===reasonError('')) $('tReason').focus(); return; }
+  if (err){ msg(err, true); return; }
   record(a);
   ['tAmt','tReason','tSL','tTP','tTrail','tLimit'].forEach(id=>$(id).value='');
   msg(''); afterAction();
@@ -120,7 +113,7 @@ function doOrder(a){
     }
   } else {  // long / short
     const {lev, sl, tp, trail} = a, margin = amt;
-    if (!LEVS.includes(lev)) return 'Levier invalid.';
+    if (!LEVS.includes(lev)) return 'Leverage invalid.';
     if ([sl, tp, trail].some(v=> v!=null && typeof v!=='number')) return 'Valori SL / TP / trailing invalide.';
     if (isLimit){
       if (kind==='long' && limit>=q.ask) return 'Un LONG limită se pune SUB prețul actual (ask '+fmtP(q.ask,ci)+'). Ca să intri acum, alege „La piață".';
@@ -175,7 +168,7 @@ function addOrder(o){
   log({op:'Ordin limită '+orderLabel(o), ci:o.ci, qty:o.qty||0, px:o.limit, val:lockedValue(o,state.t), fee:0, reason:o.reason});
 }
 function cancelOrder(id){
-  const reason = readReason(); if (reason==null) return;
+  const reason = readReason();
   const a = {type:'cancel', id, reason};
   const err = doCancel(a); if (err){ msg(err, true); return; }
   record(a); $('tReason').value=''; msg(''); afterAction();
@@ -206,7 +199,7 @@ function closePos(p, px, kind, reason){
   state.closed.push({pl, kind, funding:p.funding});
 }
 function closeManual(id){
-  const reason = readReason(); if (reason==null) return;
+  const reason = readReason();
   const a = {type:'close', id, reason};
   const err = doClose(a); if (err){ msg(err, true); return; }
   record(a); $('tReason').value=''; msg(''); afterAction();
